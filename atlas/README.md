@@ -1,15 +1,16 @@
 # chips: how it works
 
-Mapped at 2027-01-01 from commit cd1a0d5 by Atlas 1.28.0.
+Mapped at 2027-01-01 from commit a0fdb1f by Atlas 1.28.0.
 
 ## What this is
 
 2 parts, mostly Python (2 files). Work enters through 2 doors; the busiest is Atlas, which reaches 1 part.
 
-## What changed since 2027-01-01 (89ef393)
+## What changed since 2027-01-01 (cd1a0d5)
 
-- Atlas now also runs test_chip.py.
-- 1 file changed content, across 1 part.
+- registry.jsonl is now also read by test_chip.py.
+- registry.md is now read by test_chip.py.
+- 2 files changed content, across 1 part.
 
 ## What comes in
 
@@ -44,7 +45,7 @@ Every code part is imported by at least one test.
 
 ## Written but never read
 
-- **registry.md** is written by chip.py and read by nothing else in this repository.
+Every written place has a reader.
 
 ## Helpers that look duplicated
 

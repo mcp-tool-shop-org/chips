@@ -54,6 +54,7 @@ FIELDS = [
 ]
 
 STATUSES = ["proposed", "agreed", "spawned", "awaiting", "reconciled"]
+ACTIVE = ("agreed", "spawned", "awaiting")
 
 
 def die(msg):
@@ -191,14 +192,46 @@ def cmd_list(_args):
         print(fmt(cells))
 
 
+def validate_lifecycle(rows, candidate, previous=None):
+    """Check the final row under the writer lock, before publishing either file."""
+    status = candidate["status"]
+    if status not in STATUSES:
+        die(f"invalid status '{status}'; must be one of: {', '.join(STATUSES)}")
+    if previous is None:
+        if status not in ("proposed", "agreed"):
+            die("new chips must start as proposed or agreed")
+    else:
+        # Older sparse rows can lack a status. They have not recorded agreement.
+        old = previous.get("status") or "proposed"
+        if old not in STATUSES or STATUSES.index(status) - STATUSES.index(old) not in (0, 1):
+            die(f"invalid status transition: {old} -> {status}")
+
+    if status == "proposed":
+        return
+    for field in ("branch", "await_plan"):
+        if not isinstance(candidate.get(field), str) or not candidate[field].strip():
+            die(f"{status} requires a nonblank --{field.replace('_', '-')}")
+    if status == "reconciled":
+        sha = candidate.get("produced_sha")
+        if not isinstance(sha, str) or not sha.strip():
+            die("reconciled requires a nonblank --produced-sha")
+        return
+
+    branch = candidate["branch"].strip()
+    for other in rows:
+        if other is previous or other.get("status") not in ACTIVE:
+            continue
+        owner_branch = other.get("branch")
+        if isinstance(owner_branch, str) and owner_branch.strip() == branch:
+            die(f"branch '{branch}' is already owned by chip '{other.get('id')}'")
+
+
 @registry_lock()
 def cmd_add(args):
     rows = load_rows()
     if any(r.get("id") == args.id for r in rows):
         die(f"chip id '{args.id}' already exists; use 'update' instead")
-    status = args.status or "proposed"
-    if status not in STATUSES:
-        die(f"invalid status '{status}'; must be one of: {', '.join(STATUSES)}")
+    status = "proposed" if args.status is None else args.status
     row = {
         "id": args.id,
         "agreed": args.agreed or date.today().isoformat(),
@@ -209,6 +242,7 @@ def cmd_add(args):
         "status": status,
         "await_plan": args.await_plan or "",
     }
+    validate_lifecycle(rows, row)
     rows.append(row)
     write_rows(rows)
     print(f"added chip '{row['id']}' (status={status})")
@@ -229,16 +263,16 @@ def cmd_update(args):
         "status": args.status,
         "await_plan": args.await_plan,
     }
-    changed = []
-    for key, value in updates.items():
-        if value is None:
-            continue
-        if key == "status" and value not in STATUSES:
-            die(f"invalid status '{value}'; must be one of: {', '.join(STATUSES)}")
-        target[key] = value
-        changed.append(key)
+    changed = {key: value for key, value in updates.items() if value is not None}
     if not changed:
         die("nothing to update; pass at least one field flag (e.g. --status)")
+    # Metadata-only edits must remain possible on sparse legacy records.
+    if changed.keys() & {"status", "branch", "await_plan", "produced_sha"}:
+        candidate = dict(target, **changed)
+        if "status" not in changed and not candidate.get("status"):
+            candidate["status"] = "proposed"
+        validate_lifecycle(rows, candidate, target)
+    target.update(changed)
     write_rows(rows)
     print(f"updated chip '{args.id}': {', '.join(changed)}")
 
