@@ -67,6 +67,7 @@
             "registry_lock",
             "render_md",
             "staged_text",
+            "validate_lifecycle",
             "write_rows"
           ],
           "failurePaths": [
@@ -77,25 +78,25 @@
             {
               "in": "staged_text",
               "kind": "except",
-              "line": 94
+              "line": 95
             },
             {
               "in": "load_rows",
               "kind": "except",
-              "line": 103
+              "line": 104
             },
             {
               "in": "load_rows",
               "kind": "except",
-              "line": 112
+              "line": 113
             },
             {
               "in": "write_rows",
               "kind": "except",
-              "line": 161
+              "line": 162
             }
           ],
-          "hash": "5958e99fbfe7d7196942c2de7f16dd1be1c607ed85fb83e5787b5ec65ad54d53",
+          "hash": "62b347df67dfeb811d8cafc4f722689c76caecb8414b1827b4f76d929fd43015",
           "path": "chip.py"
         },
         {
@@ -107,7 +108,7 @@
           "path": "registry.md"
         },
         {
-          "hash": "7eb4722398aded19738903f5b9eb7dd57cf5aa2b2be006109df9e803b7503fbc",
+          "hash": "158e52d4600016a295e31346c11a361091cbd764010739cf1139d6ea79c57ed2",
           "names": [
             "chip.py"
           ],
@@ -356,7 +357,7 @@
   "edges": [],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "cd1a0d5f8c51dd391e2496f1942f241adf1e3bf4",
+    "commit": "a0fdb1f1551b79ed0ee81fd6188feb8a7be7e99f",
     "tracked": 11
   },
   "landings": [
@@ -383,6 +384,12 @@
           "by": "chip.py",
           "call": "open",
           "confidence": "ast"
+        },
+        {
+          "by": "test_chip.py",
+          "call": "literal",
+          "confidence": "ast",
+          "fromTests": true
         }
       ],
       "target": "registry.jsonl",
@@ -395,7 +402,14 @@
       ]
     },
     {
-      "readers": [],
+      "readers": [
+        {
+          "by": "test_chip.py",
+          "call": "literal",
+          "confidence": "ast",
+          "fromTests": true
+        }
+      ],
       "target": "registry.md",
       "writers": [
         {
