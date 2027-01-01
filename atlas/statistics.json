@@ -42,8 +42,23 @@
     "files": [
       {
         "commits": 1,
+        "lines": 24,
+        "path": ".github/workflows/atlas.yml"
+      },
+      {
+        "commits": 1,
+        "lines": 57,
+        "path": ".github/workflows/scorecard.yml"
+      },
+      {
+        "commits": 1,
         "lines": 10,
         "path": ".gitignore"
+      },
+      {
+        "commits": 1,
+        "lines": 18,
+        "path": "CHANGELOG.md"
       },
       {
         "commits": 1,
@@ -54,6 +69,36 @@
         "commits": 1,
         "lines": 129,
         "path": "README.md"
+      },
+      {
+        "commits": 1,
+        "lines": 11,
+        "path": "SECURITY.md"
+      },
+      {
+        "commits": 1,
+        "lines": 56,
+        "path": "atlas/README.md"
+      },
+      {
+        "commits": 1,
+        "lines": 10,
+        "path": "atlas/boundaries.yaml"
+      },
+      {
+        "commits": 1,
+        "lines": 97,
+        "path": "atlas/page.json"
+      },
+      {
+        "commits": 1,
+        "lines": 132,
+        "path": "atlas/statistics.json"
+      },
+      {
+        "commits": 1,
+        "lines": 251,
+        "path": "atlas/structure.json"
       },
       {
         "commits": 1,
@@ -74,11 +119,11 @@
   },
   "confidence": {
     "level": "low",
-    "reason": "fewer than 30 qualifying commits in the window, and fewer than 20 source files reach 10 revisions"
+    "reason": "fewer than 30 qualifying commits in the window, and fewer than 25 source files reach 10 revisions"
   },
-  "generatedAt": "2026-12-05T18:32:11.284Z",
+  "generatedAt": "2027-01-01T08:47:01.061Z",
   "generatedFrom": {
-    "commit": "4d3731a5e57d1c505aa9bc49f6edad8096945f1f"
+    "commit": "89ef393d6e2a95ebaa47cb796b5025216de7e60f"
   },
   "packageImports": {
     "filesWithLeftOutImports": 0,
@@ -90,7 +135,7 @@
   },
   "pairs": [],
   "parameters": {
-    "appliedChangesetLimit": 3.5,
+    "appliedChangesetLimit": 4,
     "changeset": 50,
     "changesetFraction": 0.25,
     "cohesionDrop": 0.2,
@@ -99,16 +144,16 @@
     "floor": "fallen",
     "floorHeld": false,
     "floorTrigger": "both",
-    "headDate": "2026-11-05T16:52:24-05:00",
-    "inScopeFiles": 14,
+    "headDate": "2026-12-07T09:36:11-05:00",
+    "inScopeFiles": 16,
     "pinnedStart": null,
-    "priorFloor": null,
-    "qualifyingCommits": 2,
+    "priorFloor": "fallen",
+    "qualifyingCommits": 3,
     "qualifyingMinimum": 30,
     "revisions": 5,
     "shared": 10,
     "sharedFloorUsed": 3,
-    "since": "2026-05-09T21:52:24.000Z",
+    "since": "2026-06-10T14:36:11.000Z",
     "sourceExtensions": [
       ".js",
       ".mjs",

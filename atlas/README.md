@@ -1,18 +1,21 @@
 # chips: how it works
 
-Mapped at 2026-12-05 from commit 4d3731a by Atlas 1.28.0.
+Mapped at 2027-01-01 from commit 89ef393 by Atlas 1.28.0.
 
 ## What this is
 
-2 parts, mostly Python (1 file). Work enters through 1 door, and none of them runs a file this map can see.
+2 parts, mostly Python (2 files). Work enters through 2 doors, and none of them runs a file this map can see.
 
-## What changed since the last map
+## What changed since 2026-12-05 (4d3731a)
 
-This is the first map.
+- OpenSSF Scorecard (.github/workflows/scorecard.yml) is a new door. It starts on a `branch_protection_rule` event; on a schedule (`19 8 * * 4`), Thursday at 08:19 UTC; or by hand. It runs no file this map can see.
+- chip.py is now also read by test_chip.py.
+- 2 files added and 2 changed content, across 2 parts.
 
 ## What comes in
 
 1. **Atlas.** On a pull request to main except when only **/*.md changes; on a push to main except when only **/*.md changes; or by hand. Runs no file this map can see.
+2. **OpenSSF Scorecard.** On a `branch_protection_rule` event; on a schedule (`19 8 * * 4`), Thursday at 08:19 UTC; or by hand. Runs no file this map can see.
 
 ## What breaks what
 
@@ -26,7 +29,9 @@ Window: 180 days; a pair counts from 3 shared commits, since the window holds fe
 
 ## What no test touches
 
-No test files were found by name.
+Every code part is imported by at least one test.
+
+test_chip.py runs in no workflow.
 
 ## Written but never read
 
@@ -51,6 +56,6 @@ No door runs a file this map can see, so there is no path through this repositor
 
 ## What this map cannot see
 
-- Statistics confidence is low: fewer than 30 qualifying commits in the window, and fewer than 20 source files reach 10 revisions.
+- Statistics confidence is low: fewer than 30 qualifying commits in the window, and fewer than 25 source files reach 10 revisions.
 
 Regenerate with `npx --yes @dogfood-lab/atlas map`.
