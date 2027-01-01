@@ -5,39 +5,32 @@
   "breaks": [],
   "changes": {
     "fileCounts": {
-      "added": 2,
+      "added": 0,
       "assigned": 0,
-      "changed": 2,
+      "changed": 1,
       "moved": 0,
-      "parts": 2,
+      "parts": 1,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
         "kind": "door",
-        "sentence": "OpenSSF Scorecard (.github/workflows/scorecard.yml) is a new door. It starts on a `branch_protection_rule` event; on a schedule (`19 8 * * 4`), Thursday at 08:19 UTC; or by hand. It runs no file this map can see.",
+        "sentence": "Atlas now also runs test_chip.py.",
         "subjects": [
-          ".github/workflows/scorecard.yml"
-        ]
-      },
-      {
-        "kind": "landing",
-        "sentence": "chip.py is now also read by test_chip.py.",
-        "subjects": [
-          "chip.py",
+          ".github/workflows/atlas.yml",
           "test_chip.py"
         ]
       },
       {
         "kind": "counts",
-        "sentence": "2 files added and 2 changed content, across 2 parts.",
+        "sentence": "1 file changed content, across 1 part.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "4d3731a5e57d1c505aa9bc49f6edad8096945f1f",
-      "generatedAt": "2026-12-05T18:32:11.284Z"
+      "commit": "89ef393d6e2a95ebaa47cb796b5025216de7e60f",
+      "generatedAt": "2027-01-01T08:47:01.061Z"
     },
     "unchanged": false
   },
@@ -46,9 +39,9 @@
     "Window: 180 days; a pair counts from 3 shared commits, since the window holds fewer than 30 qualifying commits."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "89ef393d6e2a95ebaa47cb796b5025216de7e60f",
+  "commit": "cd1a0d5f8c51dd391e2496f1942f241adf1e3bf4",
   "defaultBranch": "main",
-  "derived": "2 parts, mostly Python (2 files). Work enters through 2 doors, and none of them runs a file this map can see.",
+  "derived": "2 parts, mostly Python (2 files). Work enters through 2 doors; the busiest is Atlas, which reaches 1 part.",
   "doors": [
     {
       "checks": [],
@@ -59,9 +52,17 @@
       "landings": [],
       "name": "Atlas",
       "pushes": false,
-      "reach": [],
-      "runs": [],
-      "runsCount": 0,
+      "reach": [
+        {
+          "boundary": "root",
+          "depth": 0,
+          "files": 1
+        }
+      ],
+      "runs": [
+        "test_chip.py"
+      ],
+      "runsCount": 1,
       "runsMore": 0,
       "sends": [],
       "stages": [],
@@ -115,11 +116,11 @@
       ]
     }
   ],
-  "generatedAt": "2027-01-01T08:47:01.061Z",
+  "generatedAt": "2027-01-01T10:44:36.028Z",
   "limits": [
     "Statistics confidence is low: fewer than 30 qualifying commits in the window, and fewer than 25 source files reach 10 revisions."
   ],
-  "mainDoor": null,
+  "mainDoor": ".github/workflows/atlas.yml",
   "partLabels": {
     ".github": ".github",
     "root": "the repository root"
@@ -128,8 +129,9 @@
   "readers": [],
   "repo": "mcp-tool-shop-org/chips",
   "sequences": [],
-  "startDoor": null,
+  "startDoor": ".github/workflows/atlas.yml",
   "startHere": [],
+  "startNote": "Atlas reaches the repository root (1 file), but no file it runs leads on into code this map can follow, so there is no path of files to read in order.",
   "summary": null,
   "summaryFrom": null,
   "testFiles": 1,
@@ -149,8 +151,6 @@
   "unreadFiles": 0,
   "unreadNote": [],
   "untested": [],
-  "untestedNote": [
-    "test_chip.py runs in no workflow."
-  ],
+  "untestedNote": [],
   "written": 2
 }

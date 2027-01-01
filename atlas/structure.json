@@ -9,7 +9,7 @@
       "externals": 0,
       "files": [
         {
-          "hash": "010dd12e5530ddffdbd8c129a75af236dc1fa0ab97991078414b8ac90b0ecb9d",
+          "hash": "aa178e26dd892c85a7a12833f28ebdb82c36672cf74c7507104bb89a207328a3",
           "path": ".github/workflows/atlas.yml"
         },
         {
@@ -123,6 +123,9 @@
       "name": "root",
       "origin": "mixed",
       "role": "code",
+      "testRunners": [
+        "unittest"
+      ],
       "testedBy": 1,
       "unresolvedSites": 0
     }
@@ -138,6 +141,14 @@
             "npx"
           ],
           "step": "Atlas check"
+        },
+        {
+          "dir": "",
+          "job": "unittest",
+          "programs": [
+            "python"
+          ],
+          "step": "Run registry tests with synthetic fixtures"
         }
       ],
       "elsewhere": [],
@@ -171,6 +182,31 @@
               "version": "22"
             }
           ]
+        },
+        {
+          "basis": "declared",
+          "name": "unittest",
+          "runsOn": [
+            {
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "platform": {
+                "cpu": "x64",
+                "libc": "glibc",
+                "os": "linux"
+              }
+            },
+            {
+              "labels": [
+                "windows-latest"
+              ],
+              "platform": {
+                "cpu": "x64",
+                "os": "win32"
+              }
+            }
+          ]
         }
       ],
       "landings": [],
@@ -180,10 +216,24 @@
         "contents:read"
       ],
       "pushes": false,
-      "reach": [],
+      "reach": [
+        {
+          "boundary": "root",
+          "depth": 0,
+          "files": 1
+        }
+      ],
       "readers": [],
-      "runs": [],
-      "runsCount": 0,
+      "runs": [
+        {
+          "job": "unittest",
+          "matched": true,
+          "path": "test_chip.py",
+          "runKind": "executes",
+          "via": "unittest"
+        }
+      ],
+      "runsCount": 1,
       "secrets": [],
       "sends": {
         "deploysPages": false,
@@ -196,6 +246,14 @@
         "releases": false
       },
       "stages": [],
+      "tests": [
+        {
+          "files": 1,
+          "job": "unittest",
+          "runner": "unittest",
+          "step": "Run registry tests with synthetic fixtures"
+        }
+      ],
       "triggers": [
         {
           "branches": [
@@ -298,7 +356,7 @@
   "edges": [],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "89ef393d6e2a95ebaa47cb796b5025216de7e60f",
+    "commit": "cd1a0d5f8c51dd391e2496f1942f241adf1e3bf4",
     "tracked": 11
   },
   "landings": [
@@ -352,8 +410,5 @@
   "submodules": [],
   "symlinks": [],
   "testFiles": 1,
-  "testsNotRun": [
-    "test_chip.py"
-  ],
   "unassigned": []
 }

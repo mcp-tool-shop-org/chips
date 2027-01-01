@@ -22,3 +22,17 @@ jobs:
           node-version: 22
       - name: Atlas check
         run: npx --yes @dogfood-lab/atlas@1.28.0 check
+
+  unittest:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Run registry tests with synthetic fixtures
+        run: python -m unittest -v test_chip
