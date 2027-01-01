@@ -4,6 +4,9 @@ __pycache__/
 
 # chip.py atomic-write temp file
 registry.jsonl.tmp
+registry.jsonl.lock
+registry.jsonl.*.tmp
+registry.md.*.tmp
 
 # OS cruft
 .DS_Store

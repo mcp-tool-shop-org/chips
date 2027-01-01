@@ -28,7 +28,9 @@ import argparse
 import json
 import os
 import sys
+from contextlib import contextmanager
 from datetime import date
+from tempfile import NamedTemporaryFile
 
 # Make console output safe for non-ASCII (em dashes, etc.) on Windows.
 try:
@@ -60,12 +62,47 @@ def die(msg):
     sys.exit(1)
 
 
+@contextmanager
+def registry_lock():
+    """Keep one stable lock across load, validation, commit and Markdown projection."""
+    # Never unlink this sibling. A waiting process may already have it open.
+    with open(JSONL_PATH + ".lock", "a+b") as lock:
+        if os.name == "nt":
+            import msvcrt
+            lock.seek(0)
+            msvcrt.locking(lock.fileno(), msvcrt.LK_LOCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(lock, fcntl.LOCK_EX)
+        # Closing the handle also releases the lock on exceptions and process exit.
+        yield
+
+
+@contextmanager
+def staged_text(path):
+    """Keep each staging file beside its destination for atomic replacement."""
+    with NamedTemporaryFile(
+        mode="w", encoding="utf-8", newline="\n", delete=False,
+        dir=os.path.dirname(path), prefix=os.path.basename(path) + ".", suffix=".tmp",
+    ) as stream:
+        try:
+            yield stream
+        finally:
+            stream.close()
+            try:
+                os.unlink(stream.name)
+            except FileNotFoundError:
+                pass  # Already published.
+
+
 def load_rows():
     """Read registry.jsonl into a list of dicts. Returns [] if the file is absent."""
     rows = []
-    if not os.path.exists(JSONL_PATH):
+    try:
+        source = open(JSONL_PATH, "r", encoding="utf-8")
+    except FileNotFoundError:
         return rows
-    with open(JSONL_PATH, "r", encoding="utf-8") as f:
+    with source as f:
         for lineno, raw in enumerate(f, 1):
             line = raw.strip()
             if not line:
@@ -84,7 +121,7 @@ def _md_cell(value):
 
 
 def render_md(rows):
-    """Regenerate registry.md from rows."""
+    """Return the registry.md projection of rows."""
     header = "| " + " | ".join(FIELDS) + " |"
     sep = "| " + " | ".join(["---"] * len(FIELDS)) + " |"
     lines = [
@@ -100,23 +137,29 @@ def render_md(rows):
     for row in rows:
         lines.append("| " + " | ".join(_md_cell(row.get(k, "")) for k in FIELDS) + " |")
     lines.append("")
-    with open(MD_PATH, "w", encoding="utf-8", newline="\n") as f:
-        f.write("\n".join(lines))
+    return "\n".join(lines)
 
 
 def write_rows(rows):
-    """Write rows to registry.jsonl (atomically) and regenerate registry.md."""
-    tmp = JSONL_PATH + ".tmp"
-    with open(tmp, "w", encoding="utf-8", newline="\n") as f:
+    """Stage both outputs under the writer lock. JSONL is the source of truth."""
+    with staged_text(JSONL_PATH) as data, staged_text(MD_PATH) as markdown:
         for row in rows:
             # Known fields first, in schema order; preserve any extras after.
             ordered = {k: row.get(k, "") for k in FIELDS}
             for k, v in row.items():
                 if k not in ordered:
                     ordered[k] = v
-            f.write(json.dumps(ordered, ensure_ascii=False) + "\n")
-    os.replace(tmp, JSONL_PATH)
-    render_md(rows)
+            data.write(json.dumps(ordered, ensure_ascii=False) + "\n")
+        markdown.write(render_md(rows))
+        for stream in (data, markdown):
+            stream.flush()
+            os.fsync(stream.fileno())
+            stream.close()
+        os.replace(data.name, JSONL_PATH)
+        try:
+            os.replace(markdown.name, MD_PATH)
+        except OSError as exc:
+            die(f"registry.jsonl committed but registry.md could not be replaced: {exc}")
 
 
 def _trunc(value, width):
@@ -148,6 +191,7 @@ def cmd_list(_args):
         print(fmt(cells))
 
 
+@registry_lock()
 def cmd_add(args):
     rows = load_rows()
     if any(r.get("id") == args.id for r in rows):
@@ -170,6 +214,7 @@ def cmd_add(args):
     print(f"added chip '{row['id']}' (status={status})")
 
 
+@registry_lock()
 def cmd_update(args):
     rows = load_rows()
     target = next((r for r in rows if r.get("id") == args.id), None)
