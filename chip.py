@@ -32,7 +32,7 @@ import os
 import re
 import sys
 from contextlib import contextmanager, suppress
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from tempfile import NamedTemporaryFile
 
 # Make console output safe for non-ASCII (em dashes, etc.) on Windows.
@@ -324,7 +324,7 @@ def cmd_sync(_args):
 @registry_lock()
 def cmd_add(args):
     chip_id = validate_id(args.id)
-    agreed = datetime.now(tz=timezone.utc).date().isoformat() if args.agreed is None else validate_date(args.agreed)
+    agreed = datetime.now(tz=UTC).date().isoformat() if args.agreed is None else validate_date(args.agreed)
     rows = load_rows()
     if any(r.get("id") == chip_id for r in rows):
         die(f"chip id '{chip_id}' already exists; use 'update' instead")
