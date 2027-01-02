@@ -111,11 +111,15 @@ python chip.py update chip-ab12-short-slug \
   --await-plan "reconciled into <branch>; verified green"
 ```
 
-**View the registry:**
+**View, verify, or rebuild the registry:**
 
 ```sh
 python chip.py list
+python chip.py check
+python chip.py sync
 ```
+
+`check` validates every row in `registry.jsonl` and verifies `registry.md` matches it; `sync` atomically rebuilds `registry.md` from `registry.jsonl`.
 
 After any change, commit **both** `registry.jsonl` and `registry.md` together.
 

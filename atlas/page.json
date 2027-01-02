@@ -5,40 +5,54 @@
   "breaks": [],
   "changes": {
     "fileCounts": {
-      "added": 0,
+      "added": 1,
       "assigned": 0,
-      "changed": 2,
+      "changed": 4,
       "moved": 0,
-      "parts": 1,
+      "parts": 2,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
-        "kind": "landing",
-        "sentence": "registry.jsonl is now also read by test_chip.py.",
+        "kind": "door",
+        "sentence": "Atlas's pull request trigger no longer names `**/*.md`.",
         "subjects": [
-          "registry.jsonl",
-          "test_chip.py"
+          ".github/workflows/atlas.yml"
+        ]
+      },
+      {
+        "kind": "door",
+        "sentence": "Atlas's push trigger no longer names `**/*.md`.",
+        "subjects": [
+          ".github/workflows/atlas.yml"
+        ]
+      },
+      {
+        "kind": "door",
+        "sentence": "Atlas now also runs chip.py.",
+        "subjects": [
+          ".github/workflows/atlas.yml",
+          "chip.py"
         ]
       },
       {
         "kind": "landing",
-        "sentence": "registry.md is now read by test_chip.py.",
+        "sentence": "registry.md is now also read by chip.py.",
         "subjects": [
           "registry.md",
-          "test_chip.py"
+          "chip.py"
         ]
       },
       {
         "kind": "counts",
-        "sentence": "2 files changed content, across 1 part.",
+        "sentence": "1 file added and 4 changed content, across 2 parts.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "cd1a0d5f8c51dd391e2496f1942f241adf1e3bf4",
-      "generatedAt": "2027-01-01T10:44:36.028Z"
+      "commit": "a0fdb1f1551b79ed0ee81fd6188feb8a7be7e99f",
+      "generatedAt": "2027-01-01T10:51:46.964Z"
     },
     "unchanged": false
   },
@@ -47,7 +61,7 @@
     "Window: 180 days; a pair counts from 3 shared commits, since the window holds fewer than 30 qualifying commits."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "a0fdb1f1551b79ed0ee81fd6188feb8a7be7e99f",
+  "commit": "948556a881cec98b6677e2bc4f99d7714cf96e6e",
   "defaultBranch": "main",
   "derived": "2 parts, mostly Python (2 files). Work enters through 2 doors; the busiest is Atlas, which reaches 1 part.",
   "doors": [
@@ -57,26 +71,30 @@
       "checksMore": 0,
       "file": ".github/workflows/atlas.yml",
       "id": ".github/workflows/atlas.yml",
-      "landings": [],
+      "landings": [
+        "registry.jsonl",
+        "registry.md"
+      ],
       "name": "Atlas",
       "pushes": false,
       "reach": [
         {
           "boundary": "root",
           "depth": 0,
-          "files": 1
+          "files": 2
         }
       ],
       "runs": [
+        "chip.py",
         "test_chip.py"
       ],
-      "runsCount": 1,
+      "runsCount": 2,
       "runsMore": 0,
       "sends": [],
       "stages": [],
       "triggers": [
-        "on a pull request to main except when only **/*.md changes",
-        "on a push to main except when only **/*.md changes",
+        "on a pull request to main",
+        "on a push to main",
         "or by hand"
       ]
     },
@@ -118,13 +136,14 @@
       ]
     },
     {
+      "block": true,
       "place": "registry.md",
       "writers": [
         "chip.py"
       ]
     }
   ],
-  "generatedAt": "2027-01-01T10:51:46.964Z",
+  "generatedAt": "2027-01-02T05:00:48.983Z",
   "limits": [
     "Statistics confidence is low: fewer than 30 qualifying commits in the window, and fewer than 25 source files reach 10 revisions."
   ],
@@ -134,12 +153,27 @@
     "root": "the repository root"
   },
   "parts": 2,
-  "readers": [],
+  "readers": [
+    {
+      "readers": [
+        "test_chip.py (from tests)"
+      ],
+      "target": "registry.jsonl"
+    },
+    {
+      "readers": [
+        "test_chip.py (from tests)"
+      ],
+      "target": "registry.md"
+    }
+  ],
   "repo": "mcp-tool-shop-org/chips",
   "sequences": [],
   "startDoor": ".github/workflows/atlas.yml",
-  "startHere": [],
-  "startNote": "Atlas reaches the repository root (1 file), but no file it runs leads on into code this map can follow, so there is no path of files to read in order.",
+  "startHere": [
+    ".github/workflows/atlas.yml",
+    "chip.py"
+  ],
   "summary": null,
   "summaryFrom": null,
   "testFiles": 1,
