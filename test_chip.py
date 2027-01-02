@@ -9,7 +9,6 @@ import time
 import unittest
 from pathlib import Path
 
-
 # Pause a writer at a known point to expose stale reads and late projections.
 WORKER = """
 import os, sys, time
@@ -95,7 +94,7 @@ class ConcurrentRegistry(unittest.TestCase):
                 (self.root / "registry.jsonl").read_text(encoding="utf-8").splitlines()]
         lines = (self.root / "registry.md").read_text(encoding="utf-8").splitlines()
         table = [line for line in lines if line.startswith("| ")][2:]
-        fields = "id agreed intent branch base_sha produced_sha status await_plan".split()
+        fields = ["id", "agreed", "intent", "branch", "base_sha", "produced_sha", "status", "await_plan"]
         self.assertEqual(table, [
             "| " + " | ".join(row[field] for field in fields) + " |" for row in rows
         ])
@@ -221,3 +220,166 @@ class ConcurrentRegistry(unittest.TestCase):
         rows = self.command("update", "a", "--status", "agreed", "--branch", "chip/a",
                             "--await-plan", "verify")
         self.assertEqual((rows[0]["extra"], rows[0]["intent"]), (42, "corrected"))
+
+    def run_cli(self, *args, cwd=None):
+        proc = subprocess.Popen(
+            [sys.executable, "chip.py", *args],
+            cwd=cwd or self.root,
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+        )
+        self.addCleanup(self.stop, proc)
+        out, err = proc.communicate(timeout=10)
+        return proc.returncode, out.decode("utf-8"), err.decode("utf-8")
+
+    def test_add_rejects_blank_or_malformed_id(self):
+        for bad_id, expected in [
+            ("", "must be nonblank"),
+            ("   ", "must be nonblank"),
+            (" chip-a ", "leading/trailing"),
+            ("chip\na", "control whitespace"),
+            ("chip\ta", "control whitespace"),
+        ]:
+            self.command("add", "--id", bad_id, reject=expected)
+
+    def test_add_and_update_validate_agreed_date(self):
+        for bad_date in [
+            "",
+            "   ",
+            "not-a-date",
+            "2026-6-5",
+            "20260615",
+            "2026-13-01",
+            "2026-02-30",
+            "2026-02-29",
+        ]:
+            self.command("add", "--id", "a", "--agreed", bad_date, reject="--agreed")
+        rows = self.command("add", "--id", "a", "--agreed", "2024-02-29")
+        self.assertEqual(rows[0]["agreed"], "2024-02-29")
+        for bad_date in ["", "2026-02-30", "bad-date"]:
+            self.command("update", "a", "--agreed", bad_date, reject="--agreed")
+        rows = self.command("update", "a", "--agreed", "2026-06-15")
+        self.assertEqual(rows[0]["agreed"], "2026-06-15")
+
+    def test_load_rows_rejects_non_object_jsonl_lines(self):
+        (self.root / "registry.jsonl").write_text('[1, 2, 3]\n', encoding="utf-8")
+        code, _, err = self.run_cli("check")
+        self.assertEqual(code, 1)
+        self.assertIn("must be a JSON object", err)
+
+    def test_check_detects_drift_and_missing_md_and_sync_rebuilds(self):
+        self.command("add", "--id", "chip-a", "--agreed", "2026-06-15")
+        code, out, err = self.run_cli("check")
+        self.assertEqual(code, 0, err)
+        self.assertIn("registry ok (1 chips, registry.md in sync)", out)
+
+        md_path = self.root / "registry.md"
+        md_path.write_text(md_path.read_text(encoding="utf-8") + "hand-edited\n", encoding="utf-8")
+        code, _, err = self.run_cli("check")
+        self.assertEqual(code, 1)
+        self.assertIn("out of sync", err)
+
+        md_path.unlink()
+        code, _, err = self.run_cli("check")
+        self.assertEqual(code, 1)
+        self.assertIn("registry.md is missing", err)
+
+        code, out, err = self.run_cli("sync")
+        self.assertEqual(code, 0, err)
+        self.assertIn("synced registry.md (1 chips)", out)
+        self.assertEqual(list(self.root.glob("*.tmp")), [])
+
+        code, out, err = self.run_cli("check")
+        self.assertEqual(code, 0, err)
+        self.assertIn("registry ok (1 chips, registry.md in sync)", out)
+
+    def test_sync_recovers_after_partial_commit(self):
+        proc = self.start("fail-markdown", ["add", "--id", "new"])
+        _, err = proc.communicate(timeout=10)
+        self.assertEqual(proc.returncode, 1)
+        self.assertIn(b"registry.jsonl committed", err)
+
+        code, _, err_text = self.run_cli("check")
+        self.assertEqual(code, 1)
+        self.assertIn("registry.md is missing", err_text)
+
+        code, _, err_text = self.run_cli("sync")
+        self.assertEqual(code, 0, err_text)
+        code, out, err_text = self.run_cli("check")
+        self.assertEqual(code, 0, err_text)
+        self.assertIn("registry ok (1 chips, registry.md in sync)", out)
+        self.assertIn("| new |", (self.root / "registry.md").read_text(encoding="utf-8"))
+
+    def test_check_rejects_invalid_committed_rows(self):
+        cases = [
+            (
+                [{"id": "", "agreed": "2026-06-15", "status": "proposed"}],
+                "must be nonblank",
+            ),
+            (
+                [
+                    {"id": "dup", "agreed": "2026-06-15", "status": "proposed"},
+                    {"id": "dup", "agreed": "2026-06-15", "status": "proposed"},
+                ],
+                "duplicate chip id",
+            ),
+            (
+                [{"id": "bad-date", "agreed": "2026-02-30", "status": "proposed"}],
+                "invalid --agreed date",
+            ),
+            (
+                [{"id": "bad-status", "agreed": "2026-06-15", "status": "unknown"}],
+                "invalid status",
+            ),
+            (
+                [{"id": "no-branch", "agreed": "2026-06-15", "status": "agreed", "await_plan": "ok"}],
+                "requires a nonblank branch",
+            ),
+            (
+                [{"id": "no-plan", "agreed": "2026-06-15", "status": "agreed", "branch": "chip/x"}],
+                "requires a nonblank await_plan",
+            ),
+            (
+                [{
+                    "id": "no-sha",
+                    "agreed": "2026-06-15",
+                    "status": "reconciled",
+                    "branch": "chip/x",
+                    "await_plan": "merged",
+                    "produced_sha": "   ",
+                }],
+                "requires a nonblank produced_sha",
+            ),
+            (
+                [
+                    {
+                        "id": "c1",
+                        "agreed": "2026-06-15",
+                        "status": "agreed",
+                        "branch": "chip/shared",
+                        "await_plan": "p1",
+                    },
+                    {
+                        "id": "c2",
+                        "agreed": "2026-06-15",
+                        "status": "spawned",
+                        "branch": " chip/shared ",
+                        "await_plan": "p2",
+                    },
+                ],
+                "owned by multiple active chips",
+            ),
+        ]
+        for rows, expected in cases:
+            payload = "\n".join(json.dumps(row) for row in rows) + "\n"
+            (self.root / "registry.jsonl").write_text(payload, encoding="utf-8")
+            code, _, err = self.run_cli("check")
+            self.assertEqual(code, 1, f"expected failure for {expected}")
+            self.assertIn(expected, err)
+
+    def test_committed_repository_registry_passes_check(self):
+        repo_root = Path(__file__).resolve().parent
+        code, out, err = self.run_cli("check", cwd=repo_root)
+        self.assertEqual(code, 0, err)
+        self.assertIn("registry ok", out)

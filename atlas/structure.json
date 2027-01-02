@@ -9,7 +9,11 @@
       "externals": 0,
       "files": [
         {
-          "hash": "aa178e26dd892c85a7a12833f28ebdb82c36672cf74c7507104bb89a207328a3",
+          "hash": "27e99895de71df45642a4270b6c8d56b3d893b59beab689d696aa88c550faa9e",
+          "path": ".github/dependabot.yml"
+        },
+        {
+          "hash": "20fbfc024e71b968f74da0168bf2094e0269cb7cbcff8ea15de5cd3f55cb36dd",
           "path": ".github/workflows/atlas.yml"
         },
         {
@@ -48,7 +52,7 @@
           "path": "LICENSE"
         },
         {
-          "hash": "fddacaef015433db1376abb884fb721e7be840edcd0a40bcb66427a1cdcc2129",
+          "hash": "198c474122fa45666e2232045711624a09a23a01893847faae6618c6c0aa88f5",
           "path": "README.md"
         },
         {
@@ -56,10 +60,14 @@
           "path": "SECURITY.md"
         },
         {
+          "entry": "main",
+          "entryRule": 1,
           "exports": [
             "build_parser",
             "cmd_add",
+            "cmd_check",
             "cmd_list",
+            "cmd_sync",
             "cmd_update",
             "die",
             "load_rows",
@@ -67,37 +75,90 @@
             "registry_lock",
             "render_md",
             "staged_text",
+            "validate_date",
+            "validate_id",
             "validate_lifecycle",
+            "validate_registry_rows",
+            "write_markdown",
             "write_rows"
           ],
           "failurePaths": [
             {
+              "in": "validate_date",
               "kind": "except",
-              "line": 38
+              "line": 80
             },
             {
               "in": "staged_text",
               "kind": "except",
-              "line": 95
+              "line": 120
             },
             {
               "in": "load_rows",
               "kind": "except",
-              "line": 104
+              "line": 135
             },
             {
               "in": "load_rows",
               "kind": "except",
-              "line": 113
+              "line": 140
             },
             {
               "in": "write_rows",
               "kind": "except",
-              "line": 162
+              "line": 191
+            },
+            {
+              "in": "cmd_check",
+              "kind": "except",
+              "line": 310
             }
           ],
-          "hash": "62b347df67dfeb811d8cafc4f722689c76caecb8414b1827b4f76d929fd43015",
-          "path": "chip.py"
+          "hash": "516e2d03855e675a8c89f193ee05db403cdd8dc466cc41580adb60ede57b4b4a",
+          "path": "chip.py",
+          "sequences": [
+            {
+              "calls": [
+                {
+                  "line": 380,
+                  "name": "add_argument",
+                  "target": null
+                }
+              ],
+              "exported": false,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "_add_field_flags"
+            },
+            {
+              "calls": [
+                {
+                  "line": 380,
+                  "name": "add_argument",
+                  "target": null,
+                  "via": "_add_field_flags"
+                }
+              ],
+              "exported": true,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "build_parser"
+            },
+            {
+              "calls": [
+                {
+                  "line": 380,
+                  "name": "add_argument",
+                  "target": null,
+                  "via": "_add_field_flags"
+                }
+              ],
+              "exported": true,
+              "invokedAtTopLevel": true,
+              "isDefaultExport": false,
+              "name": "main"
+            }
+          ]
         },
         {
           "hash": "f340da5d3648c567154b52dabcdcbc71d621a80e99509339a5151648d1ea9304",
@@ -108,7 +169,7 @@
           "path": "registry.md"
         },
         {
-          "hash": "158e52d4600016a295e31346c11a361091cbd764010739cf1139d6ea79c57ed2",
+          "hash": "a8fcc82ec53f753310b1da40cc6708b28c24957f463e2549852b2062509e9a22",
           "names": [
             "chip.py"
           ],
@@ -142,6 +203,30 @@
             "npx"
           ],
           "step": "Atlas check"
+        },
+        {
+          "dir": "",
+          "job": "lint",
+          "programs": [
+            "python"
+          ],
+          "step": "Install ruff"
+        },
+        {
+          "dir": "",
+          "job": "lint",
+          "programs": [
+            "ruff"
+          ],
+          "step": "Lint Python files"
+        },
+        {
+          "dir": "",
+          "job": "unittest",
+          "programs": [
+            "python"
+          ],
+          "step": "Verify committed registry sync and schema"
         },
         {
           "dir": "",
@@ -186,6 +271,35 @@
         },
         {
           "basis": "declared",
+          "name": "lint",
+          "runsOn": [
+            {
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "platform": {
+                "cpu": "x64",
+                "libc": "glibc",
+                "os": "linux"
+              }
+            }
+          ],
+          "setup": [
+            {
+              "ranges": [
+                {
+                  "from": "3.12",
+                  "range": ">=3.12.0 <3.13.0-0"
+                }
+              ],
+              "step": "1",
+              "uses": "actions/setup-python",
+              "version": "3.12"
+            }
+          ]
+        },
+        {
+          "basis": "declared",
           "name": "unittest",
           "runsOn": [
             {
@@ -207,10 +321,26 @@
                 "os": "win32"
               }
             }
+          ],
+          "setup": [
+            {
+              "ranges": [
+                {
+                  "from": "3.12",
+                  "range": ">=3.12.0 <3.13.0-0"
+                }
+              ],
+              "step": "1",
+              "uses": "actions/setup-python",
+              "version": "3.12"
+            }
           ]
         }
       ],
-      "landings": [],
+      "landings": [
+        "registry.jsonl",
+        "registry.md"
+      ],
       "mentions": [],
       "name": "Atlas",
       "permissions": [
@@ -221,11 +351,53 @@
         {
           "boundary": "root",
           "depth": 0,
-          "files": 1
+          "files": 2
         }
       ],
-      "readers": [],
+      "readers": [
+        {
+          "by": "chip.py",
+          "call": "open",
+          "confidence": "ast",
+          "target": "registry.jsonl"
+        },
+        {
+          "by": "test_chip.py",
+          "call": "literal",
+          "confidence": "ast",
+          "fromTests": true,
+          "target": "registry.jsonl"
+        },
+        {
+          "by": "chip.py",
+          "call": "open",
+          "confidence": "ast",
+          "target": "registry.md"
+        },
+        {
+          "by": "test_chip.py",
+          "call": "literal",
+          "confidence": "ast",
+          "fromTests": true,
+          "target": "registry.md"
+        }
+      ],
       "runs": [
+        {
+          "job": "lint",
+          "path": "chip.py",
+          "runKind": "checks"
+        },
+        {
+          "job": "unittest",
+          "path": "chip.py",
+          "runKind": "executes"
+        },
+        {
+          "job": "lint",
+          "path": "test_chip.py",
+          "runKind": "checks"
+        },
         {
           "job": "unittest",
           "matched": true,
@@ -234,7 +406,7 @@
           "via": "unittest"
         }
       ],
-      "runsCount": 1,
+      "runsCount": 2,
       "secrets": [],
       "sends": {
         "deploysPages": false,
@@ -260,19 +432,13 @@
           "branches": [
             "main"
           ],
-          "event": "pull_request",
-          "paths-ignore": [
-            "**/*.md"
-          ]
+          "event": "pull_request"
         },
         {
           "branches": [
             "main"
           ],
-          "event": "push",
-          "paths-ignore": [
-            "**/*.md"
-          ]
+          "event": "push"
         },
         {
           "event": "workflow_dispatch"
@@ -280,7 +446,8 @@
       ],
       "uses": [
         "actions/checkout",
-        "actions/setup-node"
+        "actions/setup-node",
+        "actions/setup-python"
       ],
       "usesWorkflowToken": false
     },
@@ -357,8 +524,8 @@
   "edges": [],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "a0fdb1f1551b79ed0ee81fd6188feb8a7be7e99f",
-    "tracked": 11
+    "commit": "948556a881cec98b6677e2bc4f99d7714cf96e6e",
+    "tracked": 12
   },
   "landings": [
     {
@@ -404,6 +571,11 @@
     {
       "readers": [
         {
+          "by": "chip.py",
+          "call": "open",
+          "confidence": "ast"
+        },
+        {
           "by": "test_chip.py",
           "call": "literal",
           "confidence": "ast",
@@ -414,7 +586,8 @@
       "writers": [
         {
           "by": "chip.py",
-          "confidence": "ast"
+          "confidence": "ast",
+          "stamps": true
         }
       ]
     }
